@@ -1,7 +1,9 @@
 spring:
   data:
     mongodb:
-      uri: mongodb://${MONGO_USER}:${MONGO_PASS}@localhost:27017/quizmaster
+      # local single-node replica set started from docker/mongo (see README); MONGO_USER/MONGO_PASS are its root
+      # credentials. directConnection skips replica set discovery, so the advertised member host does not matter.
+      uri: mongodb://${MONGO_USER}:${MONGO_PASS}@localhost:27017/quizmaster?authSource=admin&directConnection=true
   config:
     import: optional:file:.env[.properties]
   liquibase:

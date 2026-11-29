@@ -10,7 +10,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 @SpringBootTest(classes = QuizMasterApplication.class)
 public abstract class AbstractBaseIntegrationTest {
 
-    static MongoDBContainer mongoDBContainer = new MongoDBContainer("mongo:latest");
+    static MongoDBContainer mongoDBContainer = new MongoDBContainer("mongo:8.2");
 
     static {
         mongoDBContainer.start();
