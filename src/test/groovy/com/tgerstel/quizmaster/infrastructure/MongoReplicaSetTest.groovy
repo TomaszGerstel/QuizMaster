@@ -17,6 +17,7 @@ import org.testcontainers.containers.wait.strategy.Wait
 import org.testcontainers.images.builder.ImageFromDockerfile
 import spock.lang.Shared
 import spock.lang.Specification
+import spock.lang.Tag
 
 import java.nio.file.Paths
 import java.time.Duration
@@ -25,7 +26,11 @@ import java.util.function.Supplier
 /**
  * Ticket 01 / ADR-0007: the MongoDB image from docker/mongo runs as a single-node replica set with keyfile
  * authentication, initiates itself idempotently through its healthcheck, and supports multi-document transactions.
+ *
+ * <p>Tagged {@code docker}: needs a Docker Engine (Testcontainers). Runs with {@code ./gradlew test} locally and in
+ * CI; excluded only from the backend image build ({@code -PexcludeDockerTests}).
  */
+@Tag('docker')
 class MongoReplicaSetTest extends Specification {
 
     private static final String ROOT_USER = 'root'

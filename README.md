@@ -73,7 +73,14 @@ On the first deploy the existing standalone data is converted in place: the init
 
 ### Tests
 
-`MongoReplicaSetTest` builds the image from `docker/mongo` with Testcontainers. It checks authentication, the PRIMARY state, the idempotent initialisation, and `@Transactional` commit and rollback across two collections. Docker is required.
+`MongoReplicaSetTest` builds the image from `docker/mongo` with Testcontainers. It checks authentication, the PRIMARY state, the idempotent initialisation, and `@Transactional` commit and rollback across two collections.
+
+Tests that need a Docker Engine (Testcontainers) are tagged `docker`:
+
+- `./gradlew test` (locally, and `./gradlew build` in CI on GitHub Actions) runs **all** tests, including `docker` ones. Docker must be running.
+- `./gradlew test -PexcludeDockerTests` skips only the `docker`-tagged tests. The backend `Dockerfile` builds with this flag because there is no Docker Engine inside `docker build`. Do not mount the Docker socket into builds or containers to work around it.
+
+Because the image build on Dokploy skips the `docker` tests, CI (or a local `./gradlew build`) is where they gate a change. Run it before merging.
 
 ## Using SMTP  Email Server locally
 
