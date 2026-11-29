@@ -32,7 +32,7 @@ services:
       - quizmaster-network
 
   mongodb:
-    image: mongo:latest
+    image: mongo:8.2
     environment:
       - MONGO_INITDB_ROOT_USERNAME=${MONGO_USER}
       - MONGO_INITDB_ROOT_PASSWORD=${MONGO_PASS}
