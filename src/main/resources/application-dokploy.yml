@@ -1,12 +1,13 @@
 spring:
   data:
     mongodb:
-      uri: mongodb://${MONGO_USER}:${MONGO_PASS}@quizmaster-mongodb:27017/quizmaster?authSource=admin
+      # single-node replica set (ADR-0007); member host quizmaster-mongodb:27017 is set in docker-compose.dokploy.yml
+      uri: mongodb://${MONGO_USER}:${MONGO_PASS}@quizmaster-mongodb:27017/quizmaster?authSource=admin&replicaSet=rs0
       authentication-database: admin
 
   liquibase:
     enabled: true
-    url: mongodb://${MONGO_USER}:${MONGO_PASS}@quizmaster-mongodb:27017/quizmaster?authSource=admin
+    url: mongodb://${MONGO_USER}:${MONGO_PASS}@quizmaster-mongodb:27017/quizmaster?authSource=admin&replicaSet=rs0
     change-log: db/changelog/changelog-master.xml
 
   mail:

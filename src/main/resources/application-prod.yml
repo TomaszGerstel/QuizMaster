@@ -1,7 +1,8 @@
 spring:
   data:
     mongodb:
-      uri: mongodb://${MONGO_USER}:${MONGO_PASS}@mongodb:27017/quizmaster
+      # single-node replica set (ADR-0007); member host mongodb:27017 is set in docker-compose.yml
+      uri: mongodb://${MONGO_USER}:${MONGO_PASS}@mongodb:27017/quizmaster?replicaSet=rs0
   config:
     import: optional:file:.env[.properties]
   liquibase:

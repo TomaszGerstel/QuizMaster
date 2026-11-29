@@ -26,6 +26,55 @@ Create .env file in the root directory of the project and add the following prop
 - MAIL_USERNAME=
 - MAIL_PASSWORD=
 
+## MongoDB (single-node replica set)
+
+MongoDB runs as a single-node replica set so that multi-document transactions work (ADR-0007).
+The image is built from `docker/mongo`:
+
+- `mongo:8.2` with `--replSet rs0` and an internal keyfile, which is required when a replica set uses authentication. The keyfile is generated inside the container on first start.
+- The root user comes from `MONGO_INITDB_ROOT_USERNAME` / `MONGO_INITDB_ROOT_PASSWORD`, as with the plain image.
+- The container healthcheck initiates the replica set when needed, idempotently, and reports `healthy` only once the member is `PRIMARY`.
+- `MONGO_REPLICA_HOST` is the `host:port` the member advertises. Clients that connect with `replicaSet=rs0` must be able to resolve it. The default is `localhost:27017`.
+
+### Run locally
+
+The `dev` profile connects to `localhost:27017` with the root credentials `MONGO_USER` / `MONGO_PASS` from `.env`, using `authSource=admin&directConnection=true`.
+
+```bash
+docker build -t quizmaster-mongo:8.2 docker/mongo
+
+docker run -d --name quizmaster-mongodb --restart unless-stopped \
+  -p 27017:27017 \
+  -e MONGO_INITDB_ROOT_USERNAME=<MONGO_USER from .env> \
+  -e MONGO_INITDB_ROOT_PASSWORD=<MONGO_PASS from .env> \
+  -v quizmaster-mongo-data:/data/db \
+  quizmaster-mongo:8.2
+
+# wait until "healthy" (about 15 s on first start)
+docker inspect -f '{{.State.Health.Status}}' quizmaster-mongodb
+
+# optional check: should print "PRIMARY"
+docker exec quizmaster-mongodb mongosh --quiet -u <MONGO_USER> -p <MONGO_PASS> \
+  --authenticationDatabase admin --eval 'rs.status().members[0].stateStr'
+```
+
+Then start the backend with the `dev` profile (`./gradlew bootRun`).
+
+Notes:
+- The root credentials only take effect when the data volume is empty. With an existing volume, the users stored in it stay valid.
+- An existing local standalone container can be replaced by this one using the **same data volume**. The data is kept and the healthcheck converts it to a replica set on first start. Remove the old container first, never the volume.
+- In Git Bash on Windows, prefix `docker exec` commands with `MSYS_NO_PATHCONV=1` if a path argument gets rewritten.
+
+### Dokploy
+
+`docker-compose.dokploy.yml` builds `quizmaster-mongodb` from `docker/mongo`, advertises `quizmaster-mongodb:27017`, and the backend waits for the database to be `healthy`. The `dokploy` profile connects with `authSource=admin&replicaSet=rs0`. The existing `mongo-data` volume, credentials and network are unchanged.
+
+On the first deploy the existing standalone data is converted in place: the initdb scripts do not run again and the healthcheck runs `rs.initiate()` once. Back up the volume before deploying (e.g. `mongodump`).
+
+### Tests
+
+`MongoReplicaSetTest` builds the image from `docker/mongo` with Testcontainers. It checks authentication, the PRIMARY state, the idempotent initialisation, and `@Transactional` commit and rollback across two collections. Docker is required.
+
 ## Using SMTP  Email Server locally
 
 ### create docker container for mailpit

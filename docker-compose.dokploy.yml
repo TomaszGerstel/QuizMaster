@@ -13,7 +13,8 @@ services:
       MAIL_USERNAME: ${MAIL_USERNAME}
       MAIL_PASSWORD: ${MAIL_PASSWORD}
     depends_on:
-      - quizmaster-mongodb
+      quizmaster-mongodb:
+        condition: service_healthy
     networks:
       - dokploy-network
     labels:
@@ -35,10 +36,14 @@ services:
 
   quizmaster-mongodb:
     restart: unless-stopped
-    image: mongo:8.2
+    # mongo:8.2 as a single-node replica set with keyfile auth; see docker/mongo/Dockerfile (ADR-0007)
+    build:
+      context: ./docker/mongo
     environment:
       - MONGO_INITDB_ROOT_USERNAME=${MONGO_USER}
       - MONGO_INITDB_ROOT_PASSWORD=${MONGO_PASS}
+      # host:port the member advertises; must resolve from the backend container
+      - MONGO_REPLICA_HOST=quizmaster-mongodb:27017
     ports:
       - "27017:27017"
     volumes:
