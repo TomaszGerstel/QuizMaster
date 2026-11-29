@@ -89,7 +89,13 @@ jar {
 }
 
 tasks.named('test') {
-    useJUnitPlatform()
+    useJUnitPlatform {
+        // Tests tagged 'docker' start containers (Testcontainers) and need a Docker Engine. They run locally and in
+        // CI; the backend image build (Dockerfile) has no Docker Engine and passes -PexcludeDockerTests.
+        if (providers.gradleProperty('excludeDockerTests').isPresent()) {
+            excludeTags 'docker'
+        }
+    }
 }
 
 bootRun {

@@ -53,7 +53,7 @@ public class LoggingFilter extends OncePerRequestFilter {
                 "➡️ {} {} | params={} | body={} | time={}ms",
                 request.getMethod(),
                 request.getRequestURI(),
-                request.getQueryString(),
+                LogSanitizer.sanitizeQuery(request.getQueryString()),
                 safeBody,
                 duration
         );
