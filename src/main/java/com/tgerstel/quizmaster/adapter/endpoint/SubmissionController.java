@@ -5,7 +5,6 @@ import com.tgerstel.quizmaster.domain.port.QuizEvaluator;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-@CrossOrigin(origins = "*", allowedHeaders = "*")
 @RestController
 @RequestMapping("api/submission")
 public class SubmissionController {
