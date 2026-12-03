@@ -25,6 +25,13 @@ Create .env file in the root directory of the project and add the following prop
 - MAIL_PORT=587
 - MAIL_USERNAME=
 - MAIL_PASSWORD=
+- PLATFORM_SECRET= (optional; at least 32 characters, e.g. `openssl rand -base64 48`; empty keeps `/api/platform/**` closed)
+- CORS_ALLOWED_ORIGINS= (comma separated frontend origins; the `dev` profile defaults to `http://localhost:4200`)
+
+On Dokploy and `prod`, set `CORS_ALLOWED_ORIGINS` to the public frontend URL, e.g. `https://quizmaster.tigerstel.xyz`.
+Browsers send an `Origin` header with every POST. Behind the proxy, the backend sees `http` on port 80 and not the
+public `https` origin, so it treats these requests as cross-origin. If the origin is not in the list, the backend
+rejects them with 403.
 
 ## MongoDB (single-node replica set)
 

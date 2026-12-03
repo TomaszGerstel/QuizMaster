@@ -29,13 +29,14 @@ class ApplicationStartupTest extends Specification {
 
     def setupSpec() {
         mongo.start()
+        // Command-line arguments, not builder properties: those are only defaults, and application-dev.yml would
+        // override them with the local Mongo on localhost:27017.
         context = new SpringApplicationBuilder(QuizMasterApplication)
                 .profiles('dev')
-                .properties(
-                        "spring.data.mongodb.uri=${mongo.getReplicaSetUrl('quizmaster')}".toString(),
-                        'spring.liquibase.enabled=false',
-                        'server.port=0')
-                .run()
+                .run(
+                        "--spring.data.mongodb.uri=${mongo.getReplicaSetUrl('quizmaster')}".toString(),
+                        '--spring.liquibase.enabled=false',
+                        '--server.port=0')
     }
 
     def "the application context starts with the legacy model and the new outbox side by side"() {

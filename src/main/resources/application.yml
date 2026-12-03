@@ -9,3 +9,9 @@ management:
   endpoint:
     health:
       show-details: always
+quizmaster:
+  security:
+    # Platform Admin secret (ADR-0004), at least 32 characters; empty keeps /api/platform/** closed
+    platform-secret: ${PLATFORM_SECRET:}
+    # frontend origins allowed by CORS, comma separated; empty rejects every cross-origin request
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:}

@@ -14,3 +14,7 @@ spring:
   mail:
     host: localhost
     port: 1025
+quizmaster:
+  security:
+    # Angular dev server (ng serve) calls the backend on :8080 directly
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:4200}

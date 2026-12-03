@@ -40,6 +40,21 @@ class ModuleBoundariesTest extends Specification {
         'domain does not depend on application or adapters'  | domainMustNotDependOnOuterLayers()
         'domain is free of Spring, Mongo and servlet types'  | domainMustBeFrameworkFree()
         'application does not depend on adapters'            | applicationMustNotDependOnAdapters()
+        'shared kernel depends on no module and no framework'| sharedKernelMustBeIndependent()
+        'modules do not depend on the web package'           | modulesMustNotDependOnWeb()
+    }
+
+    private static ArchRule sharedKernelMustBeIndependent() {
+        noClasses().that().resideInAPackage("${ROOT}.shared..")
+                .should().dependOnClassesThat().resideInAnyPackage(
+                        (MODULES.collect { pkg(it) } + ["${ROOT}.web..".toString(), 'org.springframework..']) as String[])
+                .allowEmptyShould(true)
+    }
+
+    private static ArchRule modulesMustNotDependOnWeb() {
+        noClasses().that().resideInAnyPackage(MODULES.collect { pkg(it) } as String[])
+                .should().dependOnClassesThat().resideInAPackage("${ROOT}.web..")
+                .allowEmptyShould(true)
     }
 
     private static ArchRule moduleMustNotDependOn(String module, String... forbidden) {
